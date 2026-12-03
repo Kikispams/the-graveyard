@@ -1,4 +1,4 @@
-/* ═══════════════════════════════════════════════════════════
+﻿/* ═══════════════════════════════════════════════════════════
    THE GRAVEYARD — TypeScript Type Definitions
    TASK-03: All domain types, no implementation logic
    ═══════════════════════════════════════════════════════════ */
@@ -66,6 +66,13 @@ export interface Milestone {
 }
 
 export interface RecoveryPlan {
+  profile?: {
+    barrier: 'time' | 'motivation' | 'complexity' | 'resources' | 'fear' | 'scope' | 'general'
+    minutes: number
+    budget: 'zero' | 'limited' | 'flexible'
+    confidence: number
+    outcome: string
+  }
   reframedMotivation: string
   steps: string[]
   mitigations: { obstacle: string; tip: string }[]
@@ -73,6 +80,12 @@ export interface RecoveryPlan {
 }
 
 export interface Project {
+  recoveryJournal?: {
+    id: string
+    date: string
+    status: string
+    reflection: string
+  }[]
   id: string                 // nanoid, 10 chars
   name: string
   motivation: string
@@ -130,3 +143,5 @@ export type TaskPatch = Partial<Pick<Task, 'title' | 'notes' | 'dueDate'>>
 
 /** Partial updates allowed on a milestone. */
 export type MilestonePatch = Partial<Pick<Milestone, 'title'>>
+
+

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import type { RecoveryPlan } from '../../types'
 import '../panels/panels.css'
 
@@ -34,6 +34,24 @@ export default function RecoveryPlanDisplay({ plan, onCreateTasks, tasksAlreadyC
               {plan.reframedMotivation}
             </blockquote>
           </div>
+
+                    {plan.profile && (
+            <div className="recovery-preferences">
+              <div className="recovery-plan__sub-title">
+                Your Recovery Commitment
+              </div>
+              <p>Session: {plan.profile.minutes} minutes</p>
+              <p>Budget: {plan.profile.budget === 'zero'
+                ? 'No spending'
+                : plan.profile.budget === 'limited'
+                  ? 'Limited spending'
+                  : 'Flexible spending'}</p>
+              <p>Confidence: {plan.profile.confidence}/10</p>
+              {plan.profile.outcome && (
+                <p>Goal: {plan.profile.outcome}</p>
+              )}
+            </div>
+          )}
 
           {/* Steps */}
           <div>
@@ -79,3 +97,4 @@ export default function RecoveryPlanDisplay({ plan, onCreateTasks, tasksAlreadyC
     </div>
   )
 }
+

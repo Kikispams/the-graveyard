@@ -1,4 +1,4 @@
-/* ═══════════════════════════════════════════════════════════
+﻿/* ═══════════════════════════════════════════════════════════
    THE GRAVEYARD — Recovery Plan Engine
    TASK-09: Rule-based, deterministic, no external dependencies
    ═══════════════════════════════════════════════════════════ */
@@ -254,3 +254,128 @@ export function generateRecoveryPlan(input: BuryInput): RecoveryPlan {
     generatedAt: new Date().toISOString(),
   }
 }
+
+export type RecoveryBarrier =
+  | 'time'
+  | 'motivation'
+  | 'complexity'
+  | 'resources'
+  | 'fear'
+  | 'scope'
+  | 'general'
+
+export interface RecoveryProfile {
+  barrier: RecoveryBarrier
+  minutes: number
+  budget: 'zero' | 'limited' | 'flexible'
+  confidence: number
+  outcome: string
+}
+
+export const DEFAULT_RECOVERY_PROFILE: RecoveryProfile = {
+  barrier: 'general',
+  minutes: 15,
+  budget: 'zero',
+  confidence: 5,
+  outcome: '',
+}
+
+export function generateAdaptiveRecoveryPlan(
+  input: BuryInput,
+  profile: RecoveryProfile,
+): RecoveryPlan {
+  const base = generateRecoveryPlan(input)
+  const name = input.name
+  const minutes = Math.max(5, Math.min(120, profile.minutes))
+  const firstSession = Math.min(
+    minutes,
+    profile.confidence <= 4 ? 5 : 10,
+  )
+
+  const actions: Record<RecoveryBarrier, string[]> = {
+    time: [
+      'Find one realistic time slot in your existing routine.',
+      'Remove or postpone one nonessential commitment.',
+      'Complete one small piece of the project in your chosen time slot.',
+    ],
+    motivation: [
+      'Decide whether your original reason still matters to you.',
+      'Choose one part of the project that feels meaningful today.',
+      'Complete that part and write down how it felt.',
+    ],
+    complexity: [
+      'Identify the exact skill or unanswered question blocking progress.',
+      'Find one free explanation or tutorial addressing that blocker.',
+      'Apply one thing you learned to your existing project.',
+    ],
+    resources: [
+      'List the tools, materials and resources you already have.',
+      'Identify the one essential resource you are missing.',
+      'Try a free workaround or complete a part that needs no extra resources.',
+    ],
+    fear: [
+      'Write down the specific outcome you are afraid of.',
+      'Choose a small private task that does not require public feedback.',
+      'Complete an imperfect first attempt and identify one improvement.',
+    ],
+    scope: [
+      'Define the smallest useful version of your project.',
+      'Separate essential tasks from optional improvements.',
+      'Complete one essential task before expanding the scope.',
+    ],
+    general: [
+      'Review your previous work without starting over.',
+      'Identify the smallest unfinished action that moves you forward.',
+      'Complete that action before planning anything larger.',
+    ],
+  }
+
+  const budgetTip = {
+    zero: 'Do not spend money. Use existing tools, free resources or a smaller project scope.',
+    limited: 'Set a spending limit before purchasing anything. Prioritise essential resources.',
+    flexible: 'Evaluate whether a purchase genuinely removes a blocker before spending.',
+  }[profile.budget]
+
+  const confidenceTip = profile.confidence <= 4
+    ? 'Begin with five-minute, low-pressure sessions. Increase the workload only when ready.'
+    : 'Build consistency before increasing the difficulty of your tasks.'
+
+  const outcome = profile.outcome.trim()
+    || 'Define one small, measurable outcome that would count as meaningful progress.'
+
+  return {
+    ...base,
+    profile: { ...profile },
+    steps: [
+      `Spend ${firstSession} minutes reviewing ${name} and identifying your next action.`,
+      ...actions[profile.barrier].map(
+        action => `Within ${minutes} minutes: ${action}`,
+      ),
+      `Review your progress toward this outcome: ${outcome}`,
+    ],
+    mitigations: [
+      {
+        obstacle: 'Primary recovery barrier',
+        tip: profile.barrier === "time" ? `Reserve ${minutes} minutes in your routine and protect that time.` : MITIGATIONS[profile.barrier][0],
+      },
+      {
+        obstacle: 'Available time',
+        tip: `Work in sessions of up to ${minutes} minutes. Split larger tasks across multiple sessions.`,
+      },
+      {
+        obstacle: 'Budget',
+        tip: budgetTip,
+      },
+      {
+        obstacle: 'Confidence',
+        tip: confidenceTip,
+      },
+      {
+        obstacle: 'Setbacks',
+        tip: 'If you miss a session, restart with one small action. Do not double your workload to compensate.',
+      },
+    ],
+  }
+}
+
+

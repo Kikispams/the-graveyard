@@ -1,8 +1,10 @@
+﻿import { generateId } from '../../utils/id'
 import { useContext, useState, useEffect, useRef } from 'react'
 import { AppContext } from '../../context/AppContext'
 import type { TaskPatch, MilestonePatch } from '../../types'
 import { getCompletionPercentage } from '../../engine/stageEngine'
-import { generateRecoveryPlan } from '../../engine/recoveryEngine'
+import { generateAdaptiveRecoveryPlan, DEFAULT_RECOVERY_PROFILE } from '../../engine/recoveryEngine'
+import RecoveryQuestionnaire from './RecoveryQuestionnaire'
 import { STAGE_LABELS, STAGE_ICONS } from '../../types'
 import StageBar from '../ui/StageBar'
 import RecoveryPlanDisplay from './RecoveryPlanDisplay'
@@ -20,6 +22,10 @@ export default function ProjectPanel({ projectId, onClose }: ProjectPanelProps) 
   const ctx = useContext(AppContext)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [resurrecting, setResurrecting] = useState(false)
+  const [profile, setProfile] = useState(DEFAULT_RECOVERY_PROFILE)
+  const [checkingIn, setCheckingIn] = useState(false)
+  const [checkInStatus, setCheckInStatus] = useState('steady')
+  const [reflection, setReflection] = useState('')
   const [newMilestone, setNewMilestone] = useState('')
   const [showAddMilestone, setShowAddMilestone] = useState(false)
   const closeRef = useRef<HTMLButtonElement>(null)
@@ -29,6 +35,9 @@ export default function ProjectPanel({ projectId, onClose }: ProjectPanelProps) 
   const isOpen = !!projectId && !!project
 
   useEffect(() => {
+    setCheckingIn(false)
+    setReflection('')
+    setResurrecting(false)
     if (isOpen) closeRef.current?.focus()
     else setResurrecting(false)
   }, [isOpen, projectId])
@@ -55,38 +64,85 @@ export default function ProjectPanel({ projectId, onClose }: ProjectPanelProps) 
 
   const pct = getCompletionPercentage(project)
 
-  const hasRecoveryPlanMilestone = project.milestones.some(
-    m => m.title === 'Recovery Plan Steps'
-  )
+  const handleCheckIn = () => {
+    const setback = checkInStatus === 'stuck' || checkInStatus === 'paused'
+
+    const adjustedProfile = {
+      ...profile,
+      minutes: setback ? Math.min(profile.minutes, 10) : profile.minutes,
+    }
+
+    const plan = generateAdaptiveRecoveryPlan(project, adjustedProfile)
+
+    ctx.updateProject(project.id, {
+      recoveryPlan: plan,
+      recoveryJournal: [
+        ...(project.recoveryJournal ?? []),
+        {
+          id: generateId(),
+          date: new Date().toISOString(),
+          status: checkInStatus,
+          reflection: reflection.trim(),
+        },
+      ],
+    })
+
+    setCheckingIn(false)
+    setReflection('')
+    ctx.addToast('Recovery plan updated. Your progress is preserved.', 'success')
+  }
 
   const handleResurrect = () => {
-    const plan = generateRecoveryPlan({
+    const plan = generateAdaptiveRecoveryPlan({
       name: project.name,
       motivation: project.motivation,
       abandonmentReason: project.abandonmentReason,
       obstacles: project.obstacles,
       epitaph: project.epitaph,
-    })
+    }, profile)
     ctx.resurrectProject(project.id, plan)
     ctx.addToast(`${project.name} is awakening…`, 'success')
     setResurrecting(false)
   }
 
+  const remainingRecoverySteps = project.recoveryPlan?.steps.filter(
+    step => !project.milestones.some(m =>
+      m.tasks.some(t => t.title.trim().toLowerCase() === step.trim().toLowerCase())
+    )
+  ) ?? []
+
   const handleCreateTasks = () => {
-    if (!project.recoveryPlan) return
-    ctx.addMilestone(project.id, 'Recovery Plan Steps')
-    // Find the newly added milestone by name after state updates
-    // We need to do this in the next tick after the milestone is created
-    setTimeout(() => {
-      const updated = ctx.projects.find(p => p.id === project.id)
-      const ms = updated?.milestones.find(m => m.title === 'Recovery Plan Steps' && m.tasks.length === 0)
-      if (ms && project.recoveryPlan) {
-        project.recoveryPlan.steps.forEach(step => {
-          ctx.addTask(project.id, ms.id, { title: step, notes: '', dueDate: null })
-        })
-      }
-    }, 50)
-    ctx.addToast('Recovery tasks created!', 'success')
+    if (remainingRecoverySteps.length === 0) return
+
+    const existing = project.milestones.find(
+      m => m.title === 'Recovery Plan Steps'
+    )
+
+    const newTasks = remainingRecoverySteps.map(step => ({
+      id: generateId(),
+      title: step,
+      notes: '',
+      dueDate: null,
+      completed: false,
+      completedAt: null,
+    }))
+
+    const milestone = {
+      id: existing?.id ?? generateId(),
+      title: 'Recovery Plan Steps',
+      createdAt: existing?.createdAt ?? new Date().toISOString(),
+      tasks: [...(existing?.tasks ?? []), ...newTasks],
+    }
+
+    ctx.updateProject(project.id, {
+      milestones: existing
+        ? project.milestones.map(m =>
+            m.id === existing.id ? milestone : m
+          )
+        : [...project.milestones, milestone],
+    })
+
+    ctx.addToast('Recovery tasks added. Previous progress preserved.', 'success')
   }
 
   const handleDelete = () => {
@@ -153,13 +209,13 @@ export default function ProjectPanel({ projectId, onClose }: ProjectPanelProps) 
 
           {/* Resurrection flow */}
           {project.stage === 'buried' && !resurrecting && (
-            <button className="btn btn-primary" onClick={() => setResurrecting(true)}>
+            <button className="btn btn-primary" onClick={() => { setProfile(DEFAULT_RECOVERY_PROFILE); setResurrecting(true) }}>
               🌱 Begin Resurrection
             </button>
           )}
 
           {project.stage === 'buried' && resurrecting && (
-            <div className="project-panel__resurrect-preview">
+            <div className="project-panel__resurrect-preview"><RecoveryQuestionnaire profile={profile} onChange={setProfile} />
               <p style={{ fontSize: 'var(--text-sm)', color: 'var(--color-moon)' }}>
                 A personalized recovery plan will be generated from your original motivation and obstacles.
                 Ready to bring <strong>{project.name}</strong> back?
@@ -175,13 +231,96 @@ export default function ProjectPanel({ projectId, onClose }: ProjectPanelProps) 
             </div>
           )}
 
+          {project.recoveryPlan && (
+            <div className="project-panel__section">
+              <div className="project-panel__section-label">
+                Recovery Check-in
+              </div>
+
+              {!checkingIn ? (
+                <button className="btn btn-secondary"
+                  onClick={() => {
+                    setProfile(project.recoveryPlan?.profile ?? DEFAULT_RECOVERY_PROFILE)
+                    setCheckInStatus('steady')
+                    setReflection('')
+                    setCheckingIn(true)
+                  }}>
+                  How is your recovery going?
+                </button>
+              ) : (
+                <div className="recovery-questionnaire">
+                  <h3>Where are you now?</h3>
+
+                  <label>
+                    How has your progress been?
+                    <select value={checkInStatus}
+                      onChange={e => setCheckInStatus(e.target.value)}>
+                      <option value="steady">Making steady progress</option>
+                      <option value="slow">Moving slower than expected</option>
+                      <option value="stuck">Feeling stuck again</option>
+                      <option value="paused">I stopped working on it</option>
+                    </select>
+                  </label>
+
+                  <label>
+                    What has changed?
+                    <textarea rows={3} maxLength={500}
+                      value={reflection}
+                      onChange={e => setReflection(e.target.value)}
+                      placeholder="What worked? What got in your way?" />
+                  </label>
+
+                  {(checkInStatus === 'stuck' || checkInStatus === 'paused') && (
+                    <p>Your previous progress still counts. Restart with a session of ten minutes or less.</p>
+                  )}
+
+                  <RecoveryQuestionnaire
+                    profile={profile}
+                    onChange={setProfile} />
+
+                  <button className="btn btn-primary"
+                    onClick={handleCheckIn}>
+                    Update my recovery plan
+                  </button>
+
+                  <button className="btn btn-ghost"
+                    onClick={() => setCheckingIn(false)}>
+                    Cancel
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Recovery Plan */}
           {project.recoveryPlan && (
             <RecoveryPlanDisplay
               plan={project.recoveryPlan}
               onCreateTasks={handleCreateTasks}
-              tasksAlreadyCreated={hasRecoveryPlanMilestone}
+              tasksAlreadyCreated={remainingRecoverySteps.length === 0}
             />
+          )}
+
+                    {(project.recoveryJournal?.length ?? 0) > 0 && (
+            <div className="project-panel__section">
+              <div className="project-panel__section-label">
+                Recovery Journal
+              </div>
+              <div className="recovery-journal">
+                {[...(project.recoveryJournal ?? [])].reverse().map(entry => (
+                  <article key={entry.id} className="recovery-journal__entry">
+                    <small>{new Date(entry.date).toLocaleString()}</small>
+                    <strong>{({
+                      steady: 'Making steady progress',
+                      slow: 'Taking things slowly',
+                      stuck: 'Working through a setback',
+                      paused: 'Starting again',
+                    } as Record<string, string>)[entry.status] ?? entry.status}</strong>
+                    <p>{entry.reflection || 'Recovery plan reviewed.'}</p>
+                  </article>
+                ))}
+              </div>
+            </div>
           )}
 
           {/* Milestones */}
@@ -256,3 +395,7 @@ export default function ProjectPanel({ projectId, onClose }: ProjectPanelProps) 
     </>
   )
 }
+
+
+
+
