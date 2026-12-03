@@ -748,3 +748,48 @@
   }
 }
 
+
+/* Landing welcome positioning */
+
+.graveyard-empty {
+  position: relative;
+  top: auto;
+  left: auto;
+  transform: none;
+  width: min(94%, 820px);
+  min-height: calc(100dvh - 56px);
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 20px 12px;
+  justify-content: center;
+  background: radial-gradient(
+    ellipse at center,
+    #091216e6,
+    #09121666 55%,
+    transparent 85%
+  );
+}
+
+@media (max-width: 600px) {
+  .graveyard-empty {
+    width: 96%;
+    padding: 20px 8px;
+    margin: 0 auto;
+  }
+}
+
+
+/* Final landing alignment */
+
+.graveyard-empty {
+  justify-content: flex-start;
+  padding-top: 32px;
+  padding-bottom: 24px;
+}
+
+@media (max-width: 600px) {
+  .graveyard-empty {
+    padding-top: 24px;
+  }
+}
+
