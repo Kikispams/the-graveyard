@@ -1,4 +1,4 @@
-/* ═══════════════════════════════════════════════════════════
+﻿/* ═══════════════════════════════════════════════════════════
    THE GRAVEYARD — localStorage Persistence
    TASK-04: load, save, export, import
    ═══════════════════════════════════════════════════════════ */
@@ -47,6 +47,50 @@ function validateMilestone(m: unknown): m is Milestone {
 }
 
 /** Validate a Project object. */
+function validateRecoveryPlan(value: unknown): boolean {
+  if (value === null) return true
+  if (!value || typeof value !== 'object') return false
+
+  const plan = value as Record<string, unknown>
+
+  if (!isString(plan.reframedMotivation)) return false
+  if (!isString(plan.generatedAt)) return false
+  if (!Array.isArray(plan.steps) || !plan.steps.every(isString)) return false
+
+  if (!Array.isArray(plan.mitigations)) return false
+  if (!plan.mitigations.every(m =>
+    m && typeof m === 'object' &&
+    isString(m.obstacle) && isString(m.tip)
+  )) return false
+
+  if (plan.profile !== undefined) {
+    if (!plan.profile || typeof plan.profile !== 'object') return false
+
+    const p = plan.profile as Record<string, unknown>
+
+    if (!['time', 'motivation', 'complexity', 'resources', 'fear', 'scope', 'general'].includes(String(p.barrier))) return false
+    if (!['zero', 'limited', 'flexible'].includes(String(p.budget))) return false
+    if (typeof p.minutes !== 'number' || !Number.isFinite(p.minutes) || p.minutes < 5 || p.minutes > 120) return false
+    if (typeof p.confidence !== 'number' || !Number.isFinite(p.confidence) || p.confidence < 1 || p.confidence > 10) return false
+    if (!isString(p.outcome)) return false
+  }
+
+  return true
+}
+
+function validateJournal(value: unknown): boolean {
+  if (value === undefined) return true
+  if (!Array.isArray(value)) return false
+
+  return value.every(entry =>
+    entry && typeof entry === 'object' &&
+    isString(entry.id) &&
+    isString(entry.date) &&
+    ['steady', 'slow', 'stuck', 'paused'].includes(entry.status) &&
+    isString(entry.reflection)
+  )
+}
+
 function validateProject(p: unknown): p is Project {
   if (!p || typeof p !== 'object') return false
   const proj = p as Record<string, unknown>
@@ -72,14 +116,14 @@ function validateProject(p: unknown): p is Project {
     isString(proj.updatedAt) &&
     Array.isArray(proj.milestones) &&
     (proj.milestones as unknown[]).every(validateMilestone) &&
-    (proj.recoveryPlan === null || typeof proj.recoveryPlan === 'object') &&
+    validateRecoveryPlan(proj.recoveryPlan) && validateJournal(proj.recoveryJournal) &&
     isBool(proj.isSample) &&
     positionValid
   )
 }
 
 /** Validate the full AppState shape. */
-function validateAppState(raw: unknown): raw is AppState {
+export function validateAppState(raw: unknown): raw is AppState {
   if (!raw || typeof raw !== 'object') return false
   const state = raw as Record<string, unknown>
 
@@ -186,3 +230,4 @@ export function importJSON(file: File): Promise<AppState> {
 export function clearState(): void {
   localStorage.removeItem(STORAGE_KEY)
 }
+

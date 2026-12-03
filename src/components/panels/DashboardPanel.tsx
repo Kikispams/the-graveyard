@@ -1,4 +1,4 @@
-import { useContext, useState, useEffect } from 'react'
+﻿import { useContext, useState, useEffect } from 'react'
 import { AppContext } from '../../context/AppContext'
 import { getStageCounts, getOverallProgress, getTasksCompletedToday } from '../../engine/stageEngine'
 import { STAGES, STAGE_LABELS, STAGE_ICONS } from '../../types'
@@ -54,7 +54,16 @@ export default function DashboardPanel({ open, onClose }: DashboardPanelProps) {
     const file = e.target.files?.[0]
     if (!file) return
     importJSON(file)
-      .then(state => { replaceState(state); addToast('Data imported successfully.', 'success') })
+      .then(state => {
+        const confirmed = window.confirm(
+          'Importing this backup will replace your current projects, tasks and settings. Continue?'
+        )
+
+        if (!confirmed) return
+
+        replaceState(state)
+        addToast('Data imported successfully.', 'success')
+      })
       .catch(err => addToast(err instanceof Error ? err.message : 'Import failed.', 'error'))
     e.target.value = ''
   }
@@ -197,3 +206,4 @@ export default function DashboardPanel({ open, onClose }: DashboardPanelProps) {
     </>
   )
 }
+

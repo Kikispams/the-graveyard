@@ -1,9 +1,10 @@
-/* ═══════════════════════════════════════════════════════════
+﻿/* ═══════════════════════════════════════════════════════════
    THE GRAVEYARD — useLocalStorage Hook
    TASK-06: Generic localStorage-backed state hook
    ═══════════════════════════════════════════════════════════ */
 
 import { useState, useCallback } from 'react'
+import { validateAppState } from '../utils/storage'
 
 type SetValue<T> = (value: T | ((prev: T) => T)) => void
 
@@ -22,7 +23,19 @@ export function useLocalStorage<T>(
     try {
       const item = localStorage.getItem(key)
       if (item === null) return defaultValue
-      return JSON.parse(item) as T
+      const parsed: unknown = JSON.parse(item)
+
+      if (key === 'graveyard_v1' && !validateAppState(parsed)) {
+        try {
+          localStorage.setItem('graveyard_corrupt_backup', item)
+        } catch {
+          // Storage may be unavailable.
+        }
+        console.warn('Invalid Graveyard data. Loading safe defaults.')
+        return defaultValue
+      }
+
+      return parsed as T
     } catch {
       return defaultValue
     }
@@ -47,3 +60,4 @@ export function useLocalStorage<T>(
 
   return [storedValue, setValue]
 }
+
