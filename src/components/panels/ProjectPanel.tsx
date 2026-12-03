@@ -2,7 +2,7 @@
 import { useContext, useState, useEffect, useRef } from 'react'
 import { AppContext } from '../../context/AppContext'
 import type { TaskPatch, MilestonePatch } from '../../types'
-import { getCompletionPercentage } from '../../engine/stageEngine'
+import { getCompletionPercentage, getTotalTaskCount, getCompletedTaskCount } from '../../engine/stageEngine'
 import { generateAdaptiveRecoveryPlan, DEFAULT_RECOVERY_PROFILE } from '../../engine/recoveryEngine'
 import RecoveryQuestionnaire from './RecoveryQuestionnaire'
 import { STAGE_LABELS, STAGE_ICONS } from '../../types'
@@ -192,8 +192,31 @@ export default function ProjectPanel({ projectId, onClose }: ProjectPanelProps) 
                 {project.isSample && <span style={{ color: 'var(--color-lantern)', marginLeft: 4 }}>[sample]</span>}
               </span>
             </div>
-            <ProgressRing percentage={pct} size={56} label={`${pct}% complete`} />
+            <ProgressRing percentage={pct} size={56} label={`${pct}% of tasks complete`} />
           </div>
+
+          {project.recoveryPlan &&
+            project.stage !== 'flourishing' &&
+            getTotalTaskCount(project) > 0 &&
+            getCompletedTaskCount(project) === getTotalTaskCount(project) && (
+              <div className="project-panel__resurrect-preview">
+                <div className="project-panel__section-label">
+                  Ready to Flourish?
+                </div>
+                <p className="project-panel__section-text">
+                  All your current tasks are complete. Have you achieved your original project goal?
+                  If not, keep adding milestones and moving forward.
+                </p>
+                <button className="btn btn-primary"
+                  onClick={() => {
+                    if (!window.confirm('Have you achieved your original project goal? This will unlock the Flourishing stage permanently.')) return
+                    ctx.updateProject(project.id, { goalAchieved: true })
+                    ctx.addToast('Your project is flourishing!', 'success')
+                  }}>
+                  I have achieved my goal
+                </button>
+              </div>
+          )}
 
           {/* Motivation */}
           <div className="project-panel__section">
@@ -395,6 +418,7 @@ export default function ProjectPanel({ projectId, onClose }: ProjectPanelProps) 
     </>
   )
 }
+
 
 
 

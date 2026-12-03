@@ -1,4 +1,4 @@
-/* ═══════════════════════════════════════════════════════════
+﻿/* ═══════════════════════════════════════════════════════════
    TASK-29: Stage engine tests
    ═══════════════════════════════════════════════════════════ */
 
@@ -109,12 +109,13 @@ describe('calculateStage', () => {
     expect(calculateStage(p)).toBe('blooming')
   })
 
-  it('returns flourishing when 100% of tasks are completed', () => {
+  it('requires goal confirmation before flourishing', () => {
     const p = makeProject(
       [makeMilestone([makeTask(true), makeTask(true), makeTask(true)])],
       MOCK_PLAN,
     )
-    expect(calculateStage(p)).toBe('flourishing')
+    expect(calculateStage(p)).toBe('blooming')
+    expect(calculateStage({ ...p, goalAchieved: true })).toBe('flourishing')
   })
 
   it('returns awakening when plan exists and there are no milestones', () => {
@@ -238,3 +239,5 @@ describe('getTotalTaskCount / getCompletedTaskCount', () => {
     expect(getCompletedTaskCount(p)).toBe(3)
   })
 })
+
+

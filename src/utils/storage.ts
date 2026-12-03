@@ -117,6 +117,17 @@ function validateProject(p: unknown): p is Project {
     Array.isArray(proj.milestones) &&
     (proj.milestones as unknown[]).every(validateMilestone) &&
     validateRecoveryPlan(proj.recoveryPlan) && validateJournal(proj.recoveryJournal) &&
+    (proj.goalAchieved === undefined || isBool(proj.goalAchieved)) &&
+    (proj.layoutSlot === undefined ||
+      (typeof proj.layoutSlot === 'number' &&
+        Number.isSafeInteger(proj.layoutSlot) &&
+        proj.layoutSlot >= 0 &&
+        proj.layoutSlot <= 10000)) &&
+    (proj.rotation === undefined ||
+      (typeof proj.rotation === 'number' &&
+        Number.isFinite(proj.rotation) &&
+        proj.rotation >= -45 &&
+        proj.rotation <= 45)) &&
     isBool(proj.isSample) &&
     positionValid
   )
@@ -230,4 +241,5 @@ export function importJSON(file: File): Promise<AppState> {
 export function clearState(): void {
   localStorage.removeItem(STORAGE_KEY)
 }
+
 

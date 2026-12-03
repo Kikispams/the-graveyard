@@ -1,4 +1,4 @@
-/* ═══════════════════════════════════════════════════════════
+﻿/* ═══════════════════════════════════════════════════════════
    THE GRAVEYARD — Stage Engine
    TASK-05: Pure functions for stage and completion calculation
    ═══════════════════════════════════════════════════════════
@@ -66,7 +66,7 @@ export function getCompletionPercentage(project: Project): number {
  *  awakening   — plan confirmed, 0 tasks completed
  *  resurrected — ≥ 1 task completed
  *  blooming    — ≥ 50% tasks completed (and total > 0)
- *  flourishing — 100% tasks completed (and total > 0)
+ *  flourishing — all tasks completed and goal achievement confirmed
  */
 export function calculateStage(project: Project): Stage {
   // No plan → still Buried regardless of tasks
@@ -79,7 +79,7 @@ export function calculateStage(project: Project): Stage {
 
   const pct = (done / total) * 100
 
-  if (pct >= 100) return 'flourishing'
+  if (done === total && project.goalAchieved === true) return 'flourishing'
   if (pct >= 50)  return 'blooming'
   return 'resurrected'
 }
@@ -150,3 +150,5 @@ export function getTasksCompletedToday(projects: Project[]): number {
 export function stageAtIndex(index: number): Stage {
   return STAGES[index]
 }
+
+

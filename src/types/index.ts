@@ -80,6 +80,9 @@ export interface RecoveryPlan {
 }
 
 export interface Project {
+  layoutSlot?: number
+  rotation?: number
+  goalAchieved?: boolean
   recoveryJournal?: {
     id: string
     date: string
@@ -143,5 +146,7 @@ export type TaskPatch = Partial<Pick<Task, 'title' | 'notes' | 'dueDate'>>
 
 /** Partial updates allowed on a milestone. */
 export type MilestonePatch = Partial<Pick<Milestone, 'title'>>
+
+
 
 

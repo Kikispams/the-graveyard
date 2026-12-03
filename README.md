@@ -75,7 +75,7 @@ Additional visual and audio refinements were implemented with AI-assisted develo
 
 ## Testing
 
-The existing automated test suite contains 87 passing tests covering recovery plans, stage progression, task completion, storage, audio and notifications.
+The existing automated test suite contains 98 passing tests covering recovery plans, stage progression, task completion, storage, audio and notifications.
 
 ## Data and privacy
 
@@ -97,3 +97,13 @@ MIT License for the original source code. Third-party assets retain their respec
 - Source: https://freesound.org/people/imp_sounds/sounds/840341/
 - License: Creative Commons Zero (CC0)
 - Background music and other sound effects are procedurally generated.
+
+## Latest improvements
+
+- Adaptive recovery plans and recovery check-ins.
+- Customisable graveyard with movable and rotatable tombstones.
+- Saved layouts included in JSON backups.
+- Improved backup validation and import confirmation.
+- Explicit goal achievement confirmation before flourishing.
+- 98 passing automated tests across seven test suites.
+

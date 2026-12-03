@@ -1,4 +1,4 @@
-/* ═══════════════════════════════════════════════════════════
+﻿/* ═══════════════════════════════════════════════════════════
    TASK-31: Task completion and milestone percentage tests
    These test the pure logic only, not React hooks.
    ═══════════════════════════════════════════════════════════ */
@@ -183,7 +183,7 @@ describe('Stage transitions via task completion', () => {
     expect(calculateStage(p)).toBe('blooming')
   })
 
-  it('100% tasks completed → flourishing', () => {
+  it('100% tasks completed requires goal confirmation', () => {
     const p = makeProject([
       makeMilestone('m1', [
         makeTask('t1', true),
@@ -191,7 +191,8 @@ describe('Stage transitions via task completion', () => {
         makeTask('t3', true),
       ]),
     ])
-    expect(calculateStage(p)).toBe('flourishing')
+    expect(calculateStage(p)).toBe('blooming')
+    expect(calculateStage({ ...p, goalAchieved: true })).toBe('flourishing')
   })
 })
 
@@ -206,3 +207,5 @@ describe('High-water mark — no stage regression', () => {
     expect(advanceStage('blooming', 'resurrected')).toBe('blooming')
   })
 })
+
+

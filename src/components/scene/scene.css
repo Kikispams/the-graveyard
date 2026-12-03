@@ -541,3 +541,210 @@
   transition: opacity 2s ease;
 }
 
+
+/* Collision-free graveyard layout */
+
+.graveyard-scene .tombstone-grid {
+  position: relative;
+  top: auto;
+  left: auto;
+  width: 100%;
+  height: auto;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  align-items: start;
+  justify-items: center;
+  gap: 36px 24px;
+  padding: clamp(180px, 27vh, 320px) 7% 80px;
+}
+
+.graveyard-scene .tombstone-card {
+  position: relative;
+  top: auto;
+  left: auto;
+  width: 100%;
+  max-width: 180px;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.graveyard-scene .tombstone-card:nth-child(even) {
+  margin-top: 28px;
+}
+
+.graveyard-scene .tombstone-card__name {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.graveyard-scene .tombstone-card__epitaph {
+  max-width: 100%;
+}
+
+@media (max-width: 768px) {
+  .graveyard-scene .tombstone-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 180px 16px 60px;
+    gap: 28px 16px;
+  }
+
+  .graveyard-scene .tombstone-card:nth-child(even) {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 300px) {
+  .graveyard-scene .tombstone-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .graveyard-scene .tombstone-card {
+    transition: none;
+    transform: none;
+  }
+}
+
+
+/* Customise Graveyard */
+
+.graveyard-customise {
+  position: relative;
+  z-index: 8;
+  width: fit-content;
+  max-width: calc(100% - 32px);
+  margin: 20px auto 0;
+  padding: 12px 16px;
+  border: 1px solid #c8ad7844;
+  border-radius: 8px;
+  background: #10191de8;
+  color: #e9dfc9;
+  text-align: center;
+}
+
+.graveyard-customise p {
+  font-size: 12px;
+  margin: 8px 0;
+  color: #b9c3ba;
+}
+
+.graveyard-customise small {
+  display: block;
+  margin-top: 10px;
+  color: #c8ad78;
+}
+
+.graveyard-customise__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.graveyard-customise button:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+
+.graveyard-scene .tombstone-grid {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  padding-top: clamp(100px, 17vh, 200px);
+}
+
+.graveyard-slot {
+  width: 100%;
+  min-width: 0;
+  min-height: 280px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 12px 4px;
+}
+
+.graveyard-slot__marker {
+  width: 100%;
+  max-width: 180px;
+}
+
+.graveyard-slot:nth-child(even) {
+  padding-top: 36px;
+}
+
+.graveyard-slot .tombstone-card > div:first-child {
+  transform: rotate(var(--grave-rotation, 0deg));
+  transform-origin: center bottom;
+  transition: transform .25s ease;
+}
+
+.is-editing .graveyard-slot {
+  border: 1px dashed #c8ad7866;
+  border-radius: 8px;
+  background: #10191d44;
+}
+
+.is-editing .graveyard-slot.is-selected {
+  border: 2px solid #c8ad78;
+  background: #c8ad781c;
+}
+
+.is-editing .graveyard-slot__marker,
+.is-editing .tombstone-card {
+  cursor: grab;
+}
+
+.graveyard-slot__empty {
+  width: 100%;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  color: #c8ad78;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+}
+
+.graveyard-slot__empty span {
+  font-size: 28px;
+}
+
+@media (max-width: 768px) {
+  .graveyard-scene .tombstone-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 100px 12px 60px;
+    gap: 16px;
+  }
+
+  .graveyard-slot {
+    min-height: 250px;
+  }
+
+  .graveyard-slot:nth-child(even) {
+    padding-top: 12px;
+  }
+
+  .graveyard-customise {
+    margin-top: 16px;
+  }
+}
+
+@media (max-width: 300px) {
+  .graveyard-scene .tombstone-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .graveyard-slot .tombstone-card > div:first-child {
+    transition: none;
+  }
+}
+
