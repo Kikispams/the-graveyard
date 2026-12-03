@@ -1,0 +1,118 @@
+﻿.haunter-encounter {
+  position: absolute;
+  top: 23%;
+  width: 190px;
+  height: 270px;
+  z-index: 7;
+  pointer-events: none;
+  transform: translateX(-50%);
+  animation: haunter-arrival 2s ease-out both;
+}
+
+.haunter-body {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  filter: drop-shadow(0 0 16px #000);
+  animation: haunter-float 5s ease-in-out infinite;
+}
+
+.haunter-cloak {
+  transform-origin: 50% 35%;
+  animation: haunter-cloak-sway 3s ease-in-out infinite;
+}
+
+.haunter-staff {
+  transform-origin: 80% 55%;
+  animation: haunter-staff-sway 5s ease-in-out infinite;
+}
+
+.haunter-orb {
+  filter: drop-shadow(0 0 7px #a9c87b);
+  animation: haunter-pulse 2s ease-in-out infinite;
+}
+
+.haunter-smoke {
+  position: absolute;
+  bottom: -10px;
+  left: -25%;
+  width: 150%;
+  height: 100px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #020304 10%, transparent 70%);
+  filter: blur(12px);
+  animation: haunter-pulse 4s ease-in-out infinite;
+}
+
+.haunter-bat-orbit {
+  position: absolute;
+  top: 20%;
+  left: 40%;
+  width: 35px;
+  height: 22px;
+  z-index: 2;
+  animation: haunter-orbit 7s linear infinite;
+}
+
+.haunter-bat {
+  width: 100%;
+  animation: haunter-flap .16s ease-in-out infinite alternate;
+}
+
+@keyframes haunter-arrival {
+  from { opacity: 0; filter: blur(12px); }
+  to { opacity: 1; filter: blur(0); }
+}
+
+@keyframes haunter-float {
+  0%, 100% { transform: translate(0, 0) rotate(-3deg); }
+  50% { transform: translate(24px, -24px) rotate(3deg); }
+}
+
+@keyframes haunter-cloak-sway {
+  0%, 100% { transform: skewX(-2deg); }
+  50% { transform: skewX(3deg); }
+}
+
+@keyframes haunter-staff-sway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(5deg); }
+}
+
+@keyframes haunter-pulse {
+  0%, 100% { opacity: .5; }
+  50% { opacity: 1; }
+}
+
+@keyframes haunter-orbit {
+  0% { transform: translate(-110px, 0) rotate(-15deg); }
+  25% { transform: translate(0, -85px) rotate(15deg); }
+  50% { transform: translate(115px, 15px) rotate(20deg); }
+  75% { transform: translate(0, 85px) rotate(-15deg); }
+  100% { transform: translate(-110px, 0) rotate(-15deg); }
+}
+
+@keyframes haunter-flap {
+  from { transform: scaleY(.35); }
+  to { transform: scaleY(1); }
+}
+
+@media (max-width: 600px) {
+  .haunter-encounter {
+    width: 120px;
+    height: 180px;
+  }
+  .haunter-bat-orbit {
+    width: 23px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .haunter-encounter,
+  .haunter-encounter * {
+    animation: none !important;
+  }
+  .haunter-bat-orbit {
+    display: none;
+  }
+}

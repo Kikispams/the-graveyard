@@ -1,0 +1,280 @@
+/* ═══════════════════════════════════════════════════════════
+   THE GRAVEYARD — Task & Milestone Styles
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Milestone Section ── */
+.milestone {
+  background: var(--color-dusk);
+  border: 1px solid var(--color-mist);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.milestone__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 10px var(--space-2);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background var(--duration-fast);
+}
+
+.milestone__header:hover {
+  background: var(--color-mist);
+}
+
+.milestone__title-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.milestone__title {
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  color: var(--color-moon);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.milestone__title-input {
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  background: var(--color-night);
+  border: 1px solid var(--color-lantern);
+  border-radius: var(--radius-sm);
+  color: var(--color-moon);
+  padding: 2px 6px;
+  width: 100%;
+}
+
+.milestone__title-input:focus { outline: none; }
+
+.milestone__pct {
+  font-size: var(--text-xs);
+  color: var(--color-stone);
+  flex-shrink: 0;
+}
+
+.milestone__chevron {
+  color: var(--color-stone);
+  font-size: 12px;
+  transition: transform var(--duration-fast);
+  flex-shrink: 0;
+}
+
+.milestone__chevron.is-open { transform: rotate(180deg); }
+
+.milestone__delete-btn {
+  opacity: 0;
+  transition: opacity var(--duration-fast);
+  color: var(--color-stone);
+  flex-shrink: 0;
+  padding: 4px;
+  border-radius: var(--radius-sm);
+}
+
+.milestone__header:hover .milestone__delete-btn,
+.milestone__delete-btn:focus-visible {
+  opacity: 1;
+}
+
+.milestone__delete-btn:hover { color: var(--color-crimson); }
+
+.milestone__progress-bar {
+  height: 2px;
+  background: var(--color-mist);
+}
+
+.milestone__progress-fill {
+  height: 100%;
+  background: var(--color-lantern);
+  transition: width var(--duration-normal) var(--ease-out);
+}
+
+.milestone__body {
+  padding: 0 var(--space-2) var(--space-1);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.milestone__add-task {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 6px var(--space-2);
+}
+
+.milestone__add-task-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--color-mist);
+  color: var(--color-moon);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  padding: 4px 0;
+}
+
+.milestone__add-task-input:focus {
+  outline: none;
+  border-bottom-color: var(--color-lantern);
+}
+
+.milestone__add-task-input::placeholder { color: var(--color-stone); }
+
+.milestone__add-task-btn {
+  color: var(--color-lantern);
+  font-size: var(--text-lg);
+  padding: 0 4px;
+  line-height: 1;
+  opacity: 0.6;
+  transition: opacity var(--duration-fast);
+}
+
+.milestone__add-task-btn:hover { opacity: 1; }
+
+/* ── Task Item ── */
+.task-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding: 6px var(--space-1);
+  border-radius: var(--radius-sm);
+  transition: background var(--duration-fast);
+  group: true;
+}
+
+.task-item:hover { background: rgba(255,255,255,0.03); }
+
+.task-item__checkbox {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  accent-color: var(--color-lantern);
+  cursor: pointer;
+}
+
+.task-item__content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.task-item__title {
+  font-size: var(--text-sm);
+  color: var(--color-moon);
+  line-height: 1.4;
+  cursor: pointer;
+  word-break: break-word;
+  transition: color var(--duration-fast), text-decoration var(--duration-normal);
+}
+
+.task-item.is-done .task-item__title {
+  color: var(--color-stone);
+  text-decoration: line-through;
+}
+
+.task-item__title-input {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  background: var(--color-dusk);
+  border: 1px solid var(--color-lantern);
+  border-radius: var(--radius-sm);
+  color: var(--color-moon);
+  padding: 2px 6px;
+  width: 100%;
+}
+
+.task-item__title-input:focus { outline: none; }
+
+.task-item__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-wrap: wrap;
+}
+
+.task-item__due {
+  font-size: 11px;
+  color: var(--color-stone);
+}
+
+.task-item__due.is-overdue { color: var(--color-crimson); }
+
+.task-item__notes {
+  font-size: 11px;
+  color: var(--color-stone);
+  font-style: italic;
+  line-height: 1.4;
+}
+
+.task-item__actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity var(--duration-fast);
+  flex-shrink: 0;
+}
+
+.task-item:hover .task-item__actions,
+.task-item:focus-within .task-item__actions {
+  opacity: 1;
+}
+
+.task-item__action-btn {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  color: var(--color-stone);
+  transition: color var(--duration-fast), background var(--duration-fast);
+}
+
+.task-item__action-btn:hover { color: var(--color-moon); background: var(--color-mist); }
+.task-item__action-btn.delete:hover { color: var(--color-crimson); }
+
+/* ── Milestone "add" section ── */
+.milestone-add-section {
+  border: 1px dashed var(--color-mist);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.milestone-add-input-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 10px var(--space-2);
+}
+
+.milestone-add-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--color-moon);
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  padding: 0;
+}
+
+.milestone-add-input:focus { outline: none; }
+.milestone-add-input::placeholder { color: var(--color-stone); }
+
+@media (prefers-reduced-motion: reduce) {
+  .milestone__progress-fill,
+  .milestone__chevron { transition: none; }
+}
