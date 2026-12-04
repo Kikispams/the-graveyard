@@ -11,6 +11,8 @@ const MINIMAL_STATE: AppState = {
   settings: {
     tourComplete: false,
     lastExport: null,
+    audioEnabled: false,
+    audioVolume: 0.7,
   },
   streakData: {
     lastActiveDate: null,

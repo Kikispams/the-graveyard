@@ -34,7 +34,7 @@ Each task is self-contained and sequenced so that later tasks depend only on com
 
 ### TASK-05 · Implement stage engine `[S]`
 - Create `src/engine/stageEngine.ts` with:
-  - `calculateStage(project: Project): Stage` — pure function deriving stage from task completion.
+  - `calculateStage(project: Project): Stage` — pure function deriving stage from task completion and goal confirmation.
   - `getCompletionPercentage(project: Project): number` — 0–100.
   - `getMilestonePercentage(milestone: Milestone): number`.
 - No side effects; all functions are pure and exported.
@@ -256,7 +256,8 @@ Each task is self-contained and sequenced so that later tasks depend only on com
 - Test: project with no tasks stays Buried after plan confirmation (Awakening).
 - Test: 1 task completed → Resurrected.
 - Test: 50 % completed → Blooming.
-- Test: 100 % completed → Flourishing.
+- Test: 100 % completed without goal confirmation → Blooming.
+- Test: 100 % completed with `goalAchieved: true` → Flourishing.
 - Test: `getCompletionPercentage` returns 0 for no tasks.
 
 ### TASK-30 · Write recovery engine tests `[S]`

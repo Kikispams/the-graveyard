@@ -56,7 +56,10 @@ The Graveyard is a gamified productivity web application that helps users revive
 | **Awakening** | Resurrection plan confirmed |
 | **Resurrected** | ≥ 1 task completed |
 | **Blooming** | ≥ 50 % of tasks completed |
-| **Flourishing** | 100 % of tasks completed |
+| **Flourishing** | 100 % of tasks completed **and** the user has explicitly confirmed goal achievement |
+
+- REQ-12a: When all tasks are complete, the ProjectPanel prompts the user with an "I have achieved my goal" confirmation button. Flourishing is only earned once the user confirms. This prevents accidental advancement and ensures the milestone is intentional.
+- REQ-12b: `calculateStage()` returns `'flourishing'` only when `project.goalAchieved === true` and all tasks are complete. A project with 100 % task completion but `goalAchieved` unset or `false` remains at `'blooming'`.
 
 - REQ-13: Stage regression is not allowed. The stored stage is a **high-water mark**: it only ever increases. Unchecking tasks, deleting tasks, or deleting milestones recalculates the earned stage but cannot lower the stored stage.
 - REQ-14: Earned stage is recalculated automatically after every task toggle, task deletion, task addition, milestone deletion, and resurrection confirmation.
@@ -152,6 +155,7 @@ The following decisions were resolved during Phase 1–2 implementation review a
 | CR-4 | `addTask` input scope | `addTask` accepts `Pick<Task, 'title' \| 'notes' \| 'dueDate'>` only. `completed` and `completedAt` are always initialised to `false` / `null` by the hook. |
 | CR-5 | Streak on uncheck | Streak advances on `completed: true` toggle only. Unchecking has no effect on `streakData`. |
 | CR-6 | Stage recalculation scope | `refreshStage()` runs after all project-mutating actions: `toggleTask`, `addTask`, `deleteTask`, `deleteMilestone`, `resurrectProject`, `updateProject`. |
+| CR-7 | Flourishing gate | `calculateStage()` returns `'flourishing'` only when `project.goalAchieved === true` **and** all tasks are complete (REQ-12a, REQ-12b). When all tasks are done but `goalAchieved` is unset, the earned stage is `'blooming'`. The ProjectPanel surfaces an "I have achieved my goal" confirmation button in that state. This is intentional — it makes Flourishing a deliberate milestone rather than an automatic side-effect of task completion. |
 
 ---
 

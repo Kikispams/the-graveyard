@@ -216,7 +216,7 @@ Each stage has a distinct `TombstoneSVG` variant built from inline SVG.
 | **Awakening** | Same stone, glowing rune etched, soil disturbed, tiny seedling |
 | **Resurrected** | Tilted stone, cracked open, vine crawling up, small flowers |
 | **Blooming** | Stone mostly obscured by lush bush, colorful flowers, butterflies |
-| **Flourishing** | Stone barely visible at root of a full tree, birds, sun rays |
+| **Flourishing** | Stone barely visible at root of a full tree, birds, sun rays — reached only after explicit goal confirmation |
 
 Each variant is a self-contained `<svg>` with CSS class-based animation hooks.
 
@@ -230,7 +230,7 @@ The stage system has two distinct concepts that must stay separate:
 
 | Concept | Where it lives | What drives it |
 |---|---|---|
-| **Earned stage** | Return value of `calculateStage(project)` | Task completion percentage + plan presence |
+| **Earned stage** | Return value of `calculateStage(project)` | Task completion percentage + plan presence + explicit goal confirmation |
 | **Stored stage** | `project.stage` field in localStorage | High-water mark; only ever increases |
 
 `calculateStage()` is a pure function that **ignores** `project.stage`. It returns the stage the project has earned at this moment.
@@ -238,6 +238,8 @@ The stage system has two distinct concepts that must stay separate:
 `advanceStage(stored, earned)` returns `max(stored, earned)` by stage order. `useProjects` calls this after every mutation and writes the result back to `project.stage`.
 
 The tombstone SVG variant is always driven by `project.stage` (stored), never by `getCompletionPercentage()`. Completion percentage is used only for the progress ring, milestone bars, and dashboard stats.
+
+**Flourishing gate:** `calculateStage()` returns `'flourishing'` only when `project.goalAchieved === true` and all tasks are complete. A project whose tasks are all ticked but whose goal has not been confirmed earns `'blooming'`. The ProjectPanel surfaces a confirmation button ("I have achieved my goal") when that condition is met. Once confirmed, `updateProject` sets `goalAchieved: true` and `refreshStage` advances the stored stage to Flourishing permanently.
 
 ### 6.2 Rule-Based Recovery Plan Engine
 

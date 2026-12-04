@@ -1,13 +1,13 @@
-/* ═══════════════════════════════════════════════════════════
+﻿/* ═══════════════════════════════════════════════════════════
    THE GRAVEYARD — Modal Styles
    ═══════════════════════════════════════════════════════════ */
 
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.75);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   z-index: 200;
   display: flex;
   align-items: center;
@@ -238,3 +238,4 @@
     animation: none;
   }
 }
+
